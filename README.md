@@ -11,6 +11,8 @@ An interactive trainer for the volleyball 5-1 system. You step through the six r
 ## Features
 
 - Learn mode: walk through rotations 1 to 6 or trigger a side-out, with a short note per rotation
+- A 3D arena view with animated side-outs; the quiz switches to a flat top view for exact dragging and back to 3D when you solve it
+- Reduced motion (system preference or in-app toggle) turns the camera flights and animations off
 - Serve-receive quiz with a random rotation per task
 - Drag players with the mouse or touch, or move them with the arrow keys
 - "Check" highlights overlapping pairs and players outside the court, and shows a legal example

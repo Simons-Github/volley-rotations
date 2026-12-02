@@ -5,10 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design system — "Taktiktafel": a coach's tactics board on a sports-hall floor.
- * Cool paper + graphite ink, hall-blue court with a light run-out zone, ball-yellow
- * for selection and the main action. All colours are oklch tokens; components must
- * never hardcode colours.
+ * Design system — "3D arena": a broadcast camera in a teal sports hall. Orange
+ * court, white lines, navy panels, ball-yellow for selection and the main action.
+ * All colours are oklch tokens; components must never hardcode colours.
  */
 
 @theme inline {
@@ -41,7 +40,8 @@
   --color-ring: var(--ring);
 
   --color-court: var(--court);
-  --color-court-deep: var(--court-deep);
+  --color-hall: var(--hall);
+  --color-alert: var(--alert);
   --color-court-line: var(--court-line);
   --color-free: var(--free);
   --color-ink: var(--ink);
@@ -54,50 +54,54 @@
   --color-role-mb2: var(--role-mb2);
   --color-role-l: var(--role-l);
 
-  --font-display: "Big Shoulders Display", "Archivo Narrow", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    "Sofia Sans Extra Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Sofia Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
   --radius: 0.75rem;
-  --ink: oklch(0.22 0.03 250);
-  --background: oklch(0.945 0.008 240);
-  --foreground: var(--ink);
-  --card: oklch(0.985 0.004 240);
-  --card-foreground: var(--ink);
-  --popover: oklch(0.985 0.004 240);
-  --popover-foreground: var(--ink);
-  --primary: oklch(0.84 0.16 90);
+  --ink: oklch(0.25 0.052 262);
+  --background: oklch(0.43 0.075 205);
+  --foreground: oklch(0.99 0.004 220);
+  --card: var(--ink);
+  --card-foreground: var(--foreground);
+  --popover: var(--ink);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.91 0.17 96);
   --primary-foreground: var(--ink);
-  --secondary: oklch(0.905 0.012 240);
-  --secondary-foreground: var(--ink);
-  --muted: oklch(0.92 0.01 240);
-  --muted-foreground: oklch(0.44 0.03 250);
-  --accent: oklch(0.9 0.05 92);
-  --accent-foreground: var(--ink);
-  --destructive: oklch(0.55 0.2 27);
-  --destructive-foreground: oklch(0.99 0.004 240);
-  --success: oklch(0.5 0.13 160);
-  --success-foreground: oklch(0.99 0.004 240);
-  --border: oklch(0.22 0.03 250 / 14%);
-  --input: oklch(0.22 0.03 250 / 20%);
-  --ring: oklch(0.5 0.17 258);
+  --secondary: oklch(0.33 0.056 262);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.33 0.056 262);
+  --muted-foreground: oklch(0.88 0.03 215);
+  --accent: oklch(0.38 0.06 262);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.47 0.2 22);
+  --destructive-foreground: var(--foreground);
+  --alert: oklch(0.77 0.14 22);
+  --success: oklch(0.82 0.16 158);
+  --success-foreground: var(--ink);
+  --border: oklch(1 0 0 / 16%);
+  --input: oklch(1 0 0 / 30%);
+  --ring: var(--primary);
 
-  --court: oklch(0.5 0.14 258);
-  --court-deep: oklch(0.44 0.14 258);
+  --court: oklch(0.71 0.165 47);
   --court-line: oklch(0.99 0.002 240);
-  --free: oklch(0.83 0.04 245);
+  --free: oklch(0.56 0.093 202);
+  --hall: oklch(0.34 0.063 215);
 
-  --role-s: oklch(0.86 0.17 92);
-  --role-opp: oklch(0.72 0.17 30);
-  --role-oh: oklch(0.97 0.01 240);
-  --role-oh2: oklch(0.87 0.07 225);
-  --role-mb: oklch(0.82 0.13 165);
-  --role-mb2: oklch(0.88 0.14 130);
+  --role-s: oklch(0.91 0.17 96);
+  --role-opp: oklch(0.81 0.11 350);
+  --role-oh: oklch(0.99 0.004 240);
+  --role-oh2: oklch(0.88 0.065 230);
+  --role-mb: oklch(0.84 0.13 168);
+  --role-mb2: oklch(0.91 0.15 122);
   --role-l: var(--ink);
 
-  --shadow-board: 0 1px 0 oklch(1 0 0 / 70%) inset, 0 18px 40px -24px oklch(0.22 0.03 250 / 45%);
+  --shadow-board: 0 28px 50px -28px oklch(0.15 0.05 240 / 70%);
   --shadow-disc: 0 5px 8px -4px oklch(0.15 0.05 260 / 60%), 0 1px 0 oklch(1 0 0 / 60%) inset;
+  --shadow-press: 0 3px 0 oklch(0.62 0.13 85);
+  --shadow-floor: oklch(0.3 0.08 40 / 35%);
 }
 
 @layer base {
@@ -118,38 +122,61 @@
   }
 }
 
-/* Condensed signage headings, sentence case */
+/* Slanted broadcast-graphics headings, sentence case */
 @utility heading-impact {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 900;
+  font-style: italic;
   letter-spacing: 0;
-  line-height: 1;
+  line-height: 0.95;
 }
 
-/* Painted hall floor with a faint board texture */
-@utility court-surface {
-  background-color: var(--court);
-  background-image: repeating-linear-gradient(
-    90deg,
-    transparent 0,
-    transparent 38px,
-    oklch(0 0 0 / 5%) 38px,
-    oklch(0 0 0 / 5%) 39px
-  );
+/*
+ * 3D arena. The camera is driven by four unitless variables on .arena-plane:
+ * --depth (0 = top view, 1 = arena), --tilt-n, --spin-n (degrees) and --swing. Once the camera
+ * rests in the top view, data-flat removes every 3D transform so that pointer
+ * positions and getBoundingClientRect() match the court exactly.
+ */
+.arena-camera {
+  perspective: 150cqw;
 }
 
-@utility halftone {
-  background-image: none;
+.arena-plane {
+  transform-style: preserve-3d;
+  transform: translateY(calc(var(--depth) * 5%))
+    scale(calc(1 - var(--depth) * 0.04 - var(--swing) * 0.08)) rotateX(calc(var(--tilt-n) * 1deg))
+    rotateZ(calc(var(--spin-n) * 1deg));
 }
 
-@utility speed-lines {
-  background-image: repeating-linear-gradient(
-    100deg,
-    oklch(1 0 0 / 10%) 0px,
-    oklch(1 0 0 / 10%) 2px,
-    transparent 2px,
-    transparent 9px
-  );
+.arena-3d {
+  transform-style: preserve-3d;
+}
+
+/* Upright billboard on a floor point: cancels the camera rotation. */
+.arena-stand {
+  --disc: clamp(2.75rem, 8.4cqw, 3.5rem);
+  --leg: 3.2cqw;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  transform-style: preserve-3d;
+  transform: rotateZ(calc(var(--spin-n) * -1deg)) rotateX(calc(var(--tilt-n) * -1deg))
+    translateY(calc(var(--depth) * -1 * (var(--disc) / 2 + var(--leg))));
+}
+
+.arena-plane[data-flat="true"],
+.arena-plane[data-flat="true"] * {
+  transform-style: flat;
+}
+
+.arena-plane[data-flat="true"],
+.arena-plane[data-flat="true"] .arena-stand {
+  transform: none;
+}
+
+.arena-plane[data-flat="true"] .arena-only {
+  display: none;
 }
 
 @utility panel {

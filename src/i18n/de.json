@@ -28,6 +28,8 @@
     "6": "Position 6 — hinten Mitte"
   },
   "court": {
+    "viewTop": "Draufsicht",
+    "viewArena": "3D-Ansicht",
     "net": "Netz",
     "label": "Deine Hälfte von oben. Netz ist oben.",
     "front": "Vorderreihe",

@@ -29,8 +29,8 @@ export function ExplanationCard({
       className={cn(
         "rounded-xl border p-4",
         tone === "neutral" && "border-border bg-card",
-        tone === "correct" && "border-success/40 bg-success/10",
-        tone === "wrong" && "border-destructive/40 bg-destructive/10",
+        tone === "correct" && "border-success bg-card",
+        tone === "wrong" && "border-alert bg-card",
       )}
       role="status"
     >
@@ -39,7 +39,7 @@ export function ExplanationCard({
           className={cn(
             "heading-impact text-3xl",
             tone === "correct" && "text-success",
-            tone === "wrong" && "text-destructive",
+            tone === "wrong" && "text-alert",
           )}
         >
           {verdict}

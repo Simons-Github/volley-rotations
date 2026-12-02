@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { AppShell } from "@/components/AppShell";
-import { Court } from "@/components/Court";
+import { Court, type CourtView } from "@/components/Court";
 import { PlayerToken, ROLE_COLOR } from "@/components/PlayerToken";
 import { RotationControls } from "@/components/RotationControls";
 import {
@@ -18,6 +18,7 @@ import {
   setterPositionForRotation,
 } from "@/domain/rotation";
 import { POSITIONS, type Position } from "@/domain/types";
+import { hasOnboarded, ONBOARDED_EVENT } from "@/lib/storage";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -40,22 +41,36 @@ export const Route = createFileRoute("/")({
   component: LearnPage,
 });
 
+/** The camera flight into the arena plays once per visit, not on every tab change. */
+let introPlayed = false;
+
 function LearnPage() {
   const { t } = useTranslation();
   const [rotation, setRotation] = useState<Position>(1);
-  const [moving, setMoving] = useState(false);
+  const [rally, setRally] = useState(0);
+  const [view, setView] = useState<CourtView>("arena");
+  const [introduced, setIntroduced] = useState(false);
+  const [skipIntro] = useState(() => introPlayed);
 
   const lineup = lineupForRotation(rotation);
   const attackers = frontRowAttackers(lineup);
 
+  // Hold the top view while the intro dialog is open, so the flight is not hidden.
   useEffect(() => {
-    if (!moving) return;
-    const timer = setTimeout(() => setMoving(false), 850);
-    return () => clearTimeout(timer);
-  }, [moving]);
+    const start = () => {
+      introPlayed = true;
+      setIntroduced(true);
+    };
+    if (hasOnboarded()) {
+      start();
+      return;
+    }
+    window.addEventListener(ONBOARDED_EVENT, start);
+    return () => window.removeEventListener(ONBOARDED_EVENT, start);
+  }, []);
 
   const sideOut = () => {
-    setMoving(true);
+    setRally((n) => n + 1);
     setRotation(getRotationNumber(rotate(lineup)));
   };
 
@@ -65,12 +80,28 @@ function LearnPage() {
         {t("learn.heading")}
       </h2>
 
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <Court motionLines={moving}>
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <Court
+          view={introduced ? view : "top"}
+          skipIntro={skipIntro}
+          rally={rally}
+          parallax
+          badge={rotationNumber(rotation)}
+          className="self-start"
+          overlay={
+            <button
+              type="button"
+              onClick={() => setView((v) => (v === "arena" ? "top" : "arena"))}
+              className="tap-target absolute bottom-3 right-3 rounded-full border border-border bg-ink px-4 text-sm font-bold text-foreground hover:bg-secondary"
+            >
+              {t(view === "arena" ? "court.viewTop" : "court.viewArena")}
+            </button>
+          }
+        >
           {POSITIONS.map((p) => (
             <span
               key={`slot-${p}`}
-              className="absolute z-0 -translate-x-1/2 -translate-y-1/2 font-display text-[clamp(1.8rem,10cqw,3rem)] font-extrabold text-court-line/25"
+              className="heading-impact pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 text-[clamp(2rem,9cqw,3.6rem)] text-court-line/45"
               style={{ left: `${BASE_SLOTS[p].x * 100}%`, top: `${BASE_SLOTS[p].y * 100}%` }}
             >
               {p}
@@ -84,6 +115,7 @@ function LearnPage() {
               coord={BASE_SLOTS[p]}
               frontRow={isFrontRow(p)}
               highlighted={lineup[p] === "S"}
+              arc
             />
           ))}
         </Court>
@@ -125,7 +157,7 @@ function LearnPage() {
                 >
                   <span
                     className={`h-4 w-4 rounded-full border border-ink/50 ${ROLE_COLOR[lineup[p]]} ${
-                      FRONT_ROW.includes(p) ? "ring-2 ring-primary-foreground/60" : ""
+                      FRONT_ROW.includes(p) ? "ring-2 ring-card-foreground/70" : ""
                     }`}
                   />
                   {t(`roles.${lineup[p]}`)} · {p}

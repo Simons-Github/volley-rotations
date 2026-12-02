@@ -65,7 +65,11 @@ export function hasOnboarded(): boolean {
 export function setOnboarded() {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(ONBOARDING_KEY, "1");
+  window.dispatchEvent(new Event(ONBOARDED_EVENT));
 }
+
+/** Fired on `window` when the intro dialog is finished or skipped. */
+export const ONBOARDED_EVENT = "vb:onboarded";
 
 export function saveLanguage(lang: string) {
   if (typeof window === "undefined") return;

@@ -18,6 +18,8 @@ interface SettingsContextValue extends Settings {
   toggleLibero: () => void;
   /** true when either the user setting or the OS preference asks for less motion */
   calmMotion: boolean;
+  /** false until stored settings and the OS preference have been read */
+  ready: boolean;
 }
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
@@ -26,6 +28,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [language, setLanguageState] = useState<Language>("en");
   const [prefersReduced, setPrefersReduced] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     setSettings(loadSettings());
@@ -35,6 +38,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setPrefersReduced(mq.matches);
     const onChange = () => setPrefersReduced(mq.matches);
     mq.addEventListener("change", onChange);
+    setReady(true);
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
@@ -43,6 +47,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       ...settings,
       language,
       calmMotion: settings.reduceMotion || prefersReduced,
+      ready,
       setLanguage: (lang) => {
         setLanguageState(lang);
         saveLanguage(lang);
@@ -66,7 +71,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
           return next;
         }),
     }),
-    [settings, language, prefersReduced],
+    [settings, language, prefersReduced, ready],
   );
 
   return (

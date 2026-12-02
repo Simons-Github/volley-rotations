@@ -71,7 +71,7 @@ function clampTo(x: number, y: number, wide = false): Coord {
 
 function QuizPage() {
   const { t } = useTranslation();
-  const { libero, toggleLibero } = useSettings();
+  const { libero, toggleLibero, calmMotion } = useSettings();
   const courtRef = useRef<HTMLDivElement | null>(null);
 
   const [rotation, setRotation] = useState<Position>(1);
@@ -80,6 +80,8 @@ function QuizPage() {
   const [submitted, setSubmitted] = useState(false);
   const [stage, setStage] = useState<"formation" | "base">("formation");
   const draggedRef = useRef(false);
+  const [task, setTask] = useState(0);
+  const [flat, setFlat] = useState(true);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
@@ -90,6 +92,7 @@ function QuizPage() {
     setSubmitted(false);
     setStage("formation");
     setSelected(null);
+    setTask((n) => n + 1);
   }, []);
 
   useEffect(() => {
@@ -102,6 +105,8 @@ function QuizPage() {
   const baseWrong = inBase ? validateBasePositions(coords, rotation) : [];
   const legal = inBase ? baseWrong.length === 0 : violations.length === 0;
   const locked = submitted && legal;
+  /** A solved board is locked, so the camera may leave the top view as a reward. */
+  const view = locked && !calmMotion ? "arena" : "top";
   const showErrors = submitted && !legal;
   const violating = new Set<Position>(
     showErrors ? (inBase ? baseWrong : violations.flatMap((v) => v.pair)) : [],
@@ -116,7 +121,7 @@ function QuizPage() {
   };
 
   const onDragStart = ({ active }: DragStartEvent) => {
-    if (locked) return;
+    if (locked || !flat) return;
     draggedRef.current = true;
     setSelected(Number(active.id) as Position);
   };
@@ -125,7 +130,7 @@ function QuizPage() {
     window.setTimeout(() => {
       draggedRef.current = false;
     }, 0);
-    if (locked) return;
+    if (locked || !flat) return;
     const rect = courtRef.current?.getBoundingClientRect();
     if (!rect) return;
     moveBy(Number(active.id) as Position, delta.x / rect.width, delta.y / rect.height);
@@ -138,6 +143,7 @@ function QuizPage() {
   const submit = () => {
     if (locked) return;
     setSubmitted(true);
+    if (legal) setSelected(null);
     recordResult({
       mode: shownPhase,
       correct: legal,
@@ -158,7 +164,7 @@ function QuizPage() {
   };
 
   const primaryBtn =
-    "tap-target flex-1 rounded-xl bg-primary px-5 font-display text-xl font-extrabold text-primary-foreground shadow-[0_2px_0_oklch(0.22_0.03_250/35%)] transition-transform active:translate-y-px disabled:opacity-50";
+    "tap-target flex-1 rounded-xl bg-primary px-5 font-display text-xl font-extrabold text-primary-foreground shadow-[var(--shadow-press)] transition-transform active:translate-y-px disabled:opacity-50";
   const quietBtn =
     "tap-target rounded-xl border border-input bg-card px-4 text-sm font-bold text-foreground hover:bg-secondary";
 
@@ -179,7 +185,7 @@ function QuizPage() {
         </p>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div
           onKeyDown={(e) => {
             if (selected === null) return;
@@ -199,18 +205,18 @@ function QuizPage() {
             onDragEnd={onDragEnd}
             onDragCancel={onDragCancel}
           >
-            <Court ref={courtRef}>
+            <Court ref={courtRef} view={view} flyInKey={task} onFlatChange={setFlat}>
               {POSITIONS.map((p) => (
                 <span
                   key={`slot-${p}`}
-                  className="absolute z-0 -translate-x-1/2 -translate-y-1/2 font-display text-[clamp(1.8rem,10cqw,3rem)] font-extrabold text-court-line/25"
+                  className="heading-impact pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 text-[clamp(2rem,9cqw,3.6rem)] text-court-line/45"
                   style={{ left: `${BASE_SLOTS[p].x * 100}%`, top: `${BASE_SLOTS[p].y * 100}%` }}
                 >
                   {p}
                 </span>
               ))}
 
-              {submitted &&
+              {showErrors &&
                 POSITIONS.map((p) => (
                   <PlayerToken
                     key={`ghost-${p}`}
@@ -233,7 +239,7 @@ function QuizPage() {
                   role={lineup[p]}
                   violating={violating.has(p)}
                   passer={isPasser(p)}
-                  locked={locked}
+                  locked={locked || !flat}
                   selected={selected === p}
                   onSelect={() => {
                     if (draggedRef.current) {
@@ -256,7 +262,7 @@ function QuizPage() {
                 type="checkbox"
                 checked={libero}
                 onChange={toggleLibero}
-                className="h-5 w-5 accent-ink"
+                className="h-5 w-5 accent-primary"
               />
               {t("quiz.libero")}
             </label>
@@ -313,7 +319,7 @@ function QuizPage() {
             />
           )}
           {showErrors && !inBase && (
-            <ul className="space-y-1 text-sm text-destructive">
+            <ul className="panel space-y-1 p-4 text-sm text-alert">
               {violations.map((v) => (
                 <li key={`${v.pair[0]}-${v.pair[1]}-${v.reason}`}>
                   {t(`quiz.reasons.${v.reason}`, { a: v.pair[0], b: v.pair[1] })}

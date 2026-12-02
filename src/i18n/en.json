@@ -28,6 +28,8 @@
     "6": "Position 6 — middle back"
   },
   "court": {
+    "viewTop": "Top view",
+    "viewArena": "3D view",
     "net": "Net",
     "label": "Your half, seen from above. Net at the top.",
     "front": "Front row",

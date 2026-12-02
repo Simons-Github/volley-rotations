@@ -14,7 +14,9 @@ const NAV = [
 const toggleClass = (on: boolean) =>
   cn(
     "tap-target rounded-lg border border-border px-3 text-sm font-bold transition-colors",
-    on ? "bg-ink text-court-line" : "bg-card text-muted-foreground hover:text-foreground",
+    on
+      ? "bg-primary text-primary-foreground"
+      : "bg-card text-muted-foreground hover:text-foreground",
   );
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -23,12 +25,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     useSettings();
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 pb-12 pt-4 sm:px-6">
+    <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-12 pt-4 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-border pb-3">
         <div className="flex flex-wrap items-end gap-x-8 gap-y-2">
           <div>
-            <h1 className="heading-impact text-3xl text-foreground sm:text-4xl">
-              <span className="mr-2 inline-block rounded-md bg-primary px-2 pb-0.5">5-1</span>
+            <h1 className="heading-impact text-4xl text-foreground sm:text-5xl">
+              <span className="mr-2 inline-block rounded-md bg-primary px-2 pb-0.5 text-primary-foreground">
+                5-1
+              </span>
               {t("app.title")}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">{t("app.tagline")}</p>
@@ -59,7 +63,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-pressed={language === lang}
                 className={cn(
                   "tap-target px-3 text-sm font-bold",
-                  language === lang ? "bg-ink text-court-line" : "bg-card text-muted-foreground",
+                  language === lang
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-card text-muted-foreground",
                 )}
               >
                 {lang.toUpperCase()}

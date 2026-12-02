@@ -61,7 +61,7 @@ export function RotationControls({
       <div className="mt-4 flex flex-wrap gap-2">
         <button
           onClick={onSideOut}
-          className="tap-target flex-1 rounded-xl bg-primary px-5 font-display text-xl font-extrabold text-primary-foreground shadow-[0_2px_0_oklch(0.22_0.03_250/35%)] transition-transform active:translate-y-px"
+          className="tap-target grow basis-60 rounded-xl bg-primary px-5 font-display text-xl font-extrabold text-primary-foreground shadow-[var(--shadow-press)] transition-transform active:translate-y-px"
         >
           {t("learn.sideOut")}
         </button>

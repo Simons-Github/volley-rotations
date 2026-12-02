@@ -66,7 +66,7 @@ Checklist after a deploy:
 
 - Vercel Authentication (Deployment Protection) is off for the production domain, otherwise visitors get a Vercel login.
 - `/` and `/quiz` load in a private window and the intro dialog shows on first visit.
-- Headings use Big Shoulders Display (Google Fonts reachable).
+- Headings use Sofia Sans Extra Condensed (Google Fonts reachable).
 - `public/robots.txt` matches the intent; it currently allows all crawlers.
 
 ## Troubleshooting

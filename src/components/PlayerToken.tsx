@@ -1,5 +1,5 @@
 import { animate as tween, motion, useMotionValue, useTransform } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useSettings } from "@/lib/settings";
@@ -117,6 +117,14 @@ export function PlayerToken({
                   tabIndex: 0,
                   "aria-pressed": !!highlighted,
                   onClick: onSelect,
+                  // a div gets no click from the keyboard; stop here so the court's
+                  // own Enter handler does not deselect right away
+                  onKeyDown: (e: KeyboardEvent) => {
+                    if (e.key !== "Enter" && e.key !== " ") return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (!e.repeat) onSelect?.();
+                  },
                 }
               : {})}
             aria-label={label}

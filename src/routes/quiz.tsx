@@ -200,6 +200,8 @@ function QuizPage() {
           }}
         >
           <DndContext
+            // fixed id: the default counter differs between server and client render
+            id="quiz-dnd"
             sensors={sensors}
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
